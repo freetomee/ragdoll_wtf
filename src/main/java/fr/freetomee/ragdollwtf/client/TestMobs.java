@@ -44,6 +44,11 @@ final class TestMobs {
                 commandes(srv, "difficulty easy", "gamemode spectator @a", "fill -20 100 -20 40 100 20 minecraft:grass_block", "fill -20 101 -20 40 108 20 minecraft:air", "fill -20 109 -20 40 116 20 minecraft:air");
                 for (EntityType<?> ty : BuiltInRegistries.ENTITY_TYPE)
                     if (ty.create(srv.overworld(), EntitySpawnReason.COMMAND) instanceof Mob m && !(m instanceof EnderDragon)) TYPES.add(ty);
+                // un premier lot en gros plan
+                int n = 0;
+                for (String nom : new String[]{"cow", "slime", "elder_guardian", "chicken", "zombie", "spider", "sheep", "horse", "creeper", "iron_golem", "wolf", "villager"}) {
+                    for (EntityType<?> ty : BuiltInRegistries.ENTITY_TYPE) if (EntityType.getKey(ty).getPath().equals(nom)) TYPES.add(n++, ty);
+                }
                 RagdollWtf.LOGGER.info("AUTOTEST mobs : " + TYPES.size() + " types");
             });
             mc.options.hideGui = true;
@@ -51,12 +56,12 @@ final class TestMobs {
         if (t == (lot == 0 ? 60 : 5)) {
             int n = lot;
             srv.execute(() -> {
-                commandes(srv, "kill @e[type=!player]", "tp @a -9 109 0 -90 32");
+                commandes(srv, "kill @e[type=!player]", n == 0 ? "tp @a -5 106.5 0 -90 38" : "tp @a -9 109 0 -90 32");
                 ServerLevel l = srv.overworld();
                 LOT.clear();
                 for (int i = 0; i < PAR_LOT && n * PAR_LOT + i < TYPES.size(); i++) {
                     if (!(TYPES.get(n * PAR_LOT + i).create(l, EntitySpawnReason.COMMAND) instanceof Mob m)) continue;
-                    m.snapTo(-1 + (i / 4) * 5, 101, -8 + (i % 4) * 4.5, 0, 0);
+                    m.snapTo(-1 + (i / 4) * (n == 0 ? 3.2 : 5), 101, (n == 0 ? -5 : -8) + (i % 4) * (n == 0 ? 3 : 4.5), 0, 0);
                     m.yBodyRot = m.yHeadRot = 0;
                     m.setPersistenceRequired();
                     m.setNoAi(true);
@@ -71,15 +76,16 @@ final class TestMobs {
             srv.execute(() -> LOT.forEach(m -> MobsRagdoll.lancer(srv.overworld(), m, 0, 0.17, 0.23, 0.2)));
         }
         if (d == 6 || d == 13 || d == 30) photo(mc, String.format("mobs_%d_%02d.png", lot, d));
-        if (d == 75) {
+        if (d == 110) {
             int debout = 0;
             StringBuilder noms = new StringBuilder();
             for (Mob m : LOT) {
                 if (!MobsRagdoll.parTerre(m) && m.isAlive()) debout++;
+                else RagdollWtf.LOGGER.info("AUTOTEST   pas relevé : " + m);
                 noms.append(' ').append(EntityType.getKey(m.getType()).getPath());
             }
             RagdollWtf.LOGGER.info("AUTOTEST " + (debout == LOT.size() ? "OK" : "ÉCHEC") + " mobs lot " + lot + " : " + debout + "/" + LOT.size() + " relevés :" + noms);
-            photo(mc, "mobs_" + lot + "_75.png");
+            photo(mc, "mobs_" + lot + "_fin.png");
             lot++;
             t = 0;
             if (lot * PAR_LOT >= TYPES.size()) prairie = 0;

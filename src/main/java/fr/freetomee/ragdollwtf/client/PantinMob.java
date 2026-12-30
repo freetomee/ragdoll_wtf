@@ -117,7 +117,7 @@ final class PantinMob {
         List<Noeud> choix = new ArrayList<>();
         for (Noeud n : tous) {
             n.haut = n == r || n.parent == r;
-            if (n.volume > 0 && (n.haut && n.volume >= 0.01f * total || membre(n.nom) && n.volume >= 0.004f * total)) choix.add(n);
+            if (n.volume > 0 && (n.haut && n.volume >= 0.08f * total || membre(n.nom) && n.volume >= 0.004f * total)) choix.add(n);
         }
         if (choix.isEmpty()) tous.stream().max(Comparator.comparingDouble(n -> n.volume)).ifPresent(choix::add);
         choix.sort(Comparator.comparingDouble(n -> -importance(n)));
@@ -145,7 +145,8 @@ final class PantinMob {
             Vector3f centre = m.transformPosition(new Vector3f((n.x0 + n.x1) / 32, (n.y0 + n.y1) / 32, (n.z0 + n.z1) / 32));
             pivots[i] = m.getTranslation(new Vector3f());
             decalages[i] = new Matrix4f().translation(centre).rotate(q).invert().mul(m);
-            double mini = 0.02;
+            // les parties très fines (nageoires, ailes...) gardent un peu d'épaisseur, sinon la physique s'emballe
+            double mini = Math.max(0.02, 0.18 * Math.max((n.x1 - n.x0) * echelle.x, Math.max((n.y1 - n.y0) * echelle.y, (n.z1 - n.z0) * echelle.z)) / 2);
             Corps c = corps[i] = new Corps(Math.max(mini, (n.x1 - n.x0) / 2 * echelle.x), Math.max(mini, (n.y1 - n.y0) / 2 * echelle.y),
                     Math.max(mini, (n.z1 - n.z0) / 2 * echelle.z), 3 * Math.max(0.12, Math.min(1, n.volume / principal.volume)));
             repos[i] = new double[]{centre.x, centre.y, centre.z, q.x, q.y, q.z, q.w};
