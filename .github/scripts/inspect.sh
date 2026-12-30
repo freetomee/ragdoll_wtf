@@ -1,15 +1,9 @@
 #!/usr/bin/env bash
-# Aide au debug : liste des classes de Minecraft, signatures (javap) et textures vanilla de référence.
+# Aide au debug : signatures (javap) de quelques classes de Minecraft.
 set +e
 gradle -q dumpClasspath || exit 0
 CP=$(paste -sd: classpath.txt)
 mkdir -p ci-out
-for jar in $(cat classpath.txt); do
-  if unzip -Z1 "$jar" 2>/dev/null | grep -q '^net/minecraft/world/entity/Entity.class$'; then
-    unzip -Z1 "$jar" | grep '\.class$' | grep -v '\$' | sed 's/\.class$//; s#/#.#g' | sort > ci-out/classes.txt
-  fi
-done
-wc -l ci-out/classes.txt
 rm -f ci-out/javap.txt ci-out/javap_code.txt
 if [ -f .github/scripts/javap.txt ]; then
   while read -r cls; do

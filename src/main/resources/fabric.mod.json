@@ -4,16 +4,26 @@
   "version": "${version}",
   "name": "Ragdoll WTF",
   "description": "Tu trébuches sur tout, même sur un seul pixel.",
-  "authors": ["freetomee"],
+  "authors": [
+    "freetomee"
+  ],
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
-    "main": ["fr.freetomee.ragdollwtf.RagdollWtf"]
+    "main": [
+      "fr.freetomee.ragdollwtf.RagdollWtf"
+    ],
+    "client": [
+      "fr.freetomee.ragdollwtf.client.RagdollWtfClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "ragdoll_wtf.mixins.json"
+  ]
 }

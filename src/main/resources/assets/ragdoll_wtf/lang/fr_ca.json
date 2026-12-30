@@ -1,0 +1,12 @@
+{
+  "ragdoll_wtf.pixel": "Tu as trébuché sur %s pixel de %s",
+  "ragdoll_wtf.pixels": "Tu as trébuché sur %s pixels de %s",
+  "ragdoll_wtf.sur": "Tu as trébuché sur %s",
+  "ragdoll_wtf.objet": "Tu as trébuché sur %s",
+  "ragdoll_wtf.corps": "Tu as trébuché sur le corps de %s",
+  "ragdoll_wtf.marche": "Tu as raté la marche : %s",
+  "ragdoll_wtf.mur": "Tu as foncé droit dans un mur",
+  "ragdoll_wtf.collision": "%s et toi, vous vous êtes percutés",
+  "death.attack.ragdoll_wtf.gamelle": "%1$s s'est mangé le sol un peu trop fort",
+  "death.attack.ragdoll_wtf.gamelle.player": "%1$s s'est mangé le sol un peu trop fort"
+}

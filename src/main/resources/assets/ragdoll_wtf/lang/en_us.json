@@ -1,0 +1,12 @@
+{
+  "ragdoll_wtf.pixel": "You tripped over %s pixel of %s",
+  "ragdoll_wtf.pixels": "You tripped over %s pixels of %s",
+  "ragdoll_wtf.sur": "You tripped on %s",
+  "ragdoll_wtf.objet": "You tripped over %s",
+  "ragdoll_wtf.corps": "You tripped over %s's body",
+  "ragdoll_wtf.marche": "You misjudged a step down onto %s",
+  "ragdoll_wtf.mur": "You ran straight into a wall",
+  "ragdoll_wtf.collision": "You and %s collided",
+  "death.attack.ragdoll_wtf.gamelle": "%1$s faceplanted a little too hard",
+  "death.attack.ragdoll_wtf.gamelle.player": "%1$s faceplanted a little too hard"
+}

@@ -40,8 +40,18 @@ jobs:
           set -o pipefail
           gradle build --stacktrace 2>&1 | tee build.log
 
-      - name: Inspecter les classes (debug)
-        if: always()
+      - name: Tester le démarrage du serveur
+        if: steps.compile.outcome == 'success'
+        continue-on-error: true
+        run: bash .github/scripts/server_test.sh
+
+      - name: Tester le démarrage du jeu (client)
+        if: steps.compile.outcome == 'success'
+        continue-on-error: true
+        run: bash .github/scripts/client_test.sh
+
+      - name: Signatures utiles si la compilation rate (debug)
+        if: steps.compile.outcome != 'success'
         run: bash .github/scripts/inspect.sh
 
       - name: Envoyer le .jar en téléchargement
