@@ -21,6 +21,8 @@ import java.util.UUID;
 
 /** Côté serveur : dégâts des chocs, barre d'objets qui se vide pendant la chute, et relais vers les autres joueurs. */
 public final class Serveur {
+    /** Immobilité avant de se relever (ticks) : une seconde de plus que dans la vidéo. */
+    public static final int TEMPS_AU_SOL = 27;
     /** Chance de perdre un objet à chaque tick de chute. */
     private static final float CHANCE_OBJET = 0.14f;
 

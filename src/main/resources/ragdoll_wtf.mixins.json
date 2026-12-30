@@ -4,13 +4,19 @@
   "package": "fr.freetomee.ragdollwtf.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "LivingEntityMixin",
+    "MobMixin",
     "PlayerMixin"
   ],
   "client": [
     "client.AvatarRenderStateMixin",
     "client.AvatarRendererMixin",
+    "client.DeplacementMixin",
     "client.HumanoidModelMixin",
-    "client.DeplacementMixin"
+    "client.LivingEntityRenderStateMixin",
+    "client.LivingEntityRendererMixin",
+    "client.ModelFeatureRendererMixin",
+    "client.ModelPartAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

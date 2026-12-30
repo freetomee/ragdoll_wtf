@@ -38,11 +38,16 @@ public final class Rendu {
             p.x = pos.x;
             p.y = pos.y;
             p.z = pos.z;
-            Matrix3f r = new Matrix3f().rotation(rot.normalize());
-            // JOML : m[colonne][ligne]
-            p.yRot = (float) Math.asin(Math.max(-1, Math.min(1, -r.m02)));
-            p.xRot = (float) Math.atan2(r.m12, r.m22);
-            p.zRot = (float) Math.atan2(r.m01, r.m00);
+            tourner(p, rot);
         }
+    }
+
+    /** Donne une orientation à une partie du modèle. */
+    static void tourner(ModelPart p, Quaternionf rot) {
+        Matrix3f r = new Matrix3f().rotation(rot.normalize());
+        // JOML : m[colonne][ligne]
+        p.yRot = (float) Math.asin(Math.max(-1, Math.min(1, -r.m02)));
+        p.xRot = (float) Math.atan2(r.m12, r.m22);
+        p.zRot = (float) Math.atan2(r.m01, r.m00);
     }
 }

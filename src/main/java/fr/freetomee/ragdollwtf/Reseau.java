@@ -131,7 +131,65 @@ public final class Reseau {
         }
     }
 
+    /** Serveur → clients : un mob tombe. Sa caisse (centre + orientation) au repos, et la hauteur du centre au-dessus des pieds. */
+    public record MobDebut(int mob, float hauteur, double[] caisse) implements CustomPacketPayload {
+        public static final Type<MobDebut> TYPE = new Type<>(RagdollWtf.id("mob_debut"));
+        public static final StreamCodec<FriendlyByteBuf, MobDebut> CODEC = CustomPacketPayload.codec(
+                (p, b) -> {
+                    b.writeInt(p.mob);
+                    b.writeFloat(p.hauteur);
+                    ecrireCaisse(b, p.caisse);
+                }, b -> new MobDebut(b.readInt(), b.readFloat(), lireCaisse(b)));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Serveur → clients : où en est la caisse d'un mob, à chaque tick. */
+    public record MobPose(int mob, double[] caisse) implements CustomPacketPayload {
+        public static final Type<MobPose> TYPE = new Type<>(RagdollWtf.id("mob_pose"));
+        public static final StreamCodec<FriendlyByteBuf, MobPose> CODEC = CustomPacketPayload.codec(
+                (p, b) -> {
+                    b.writeInt(p.mob);
+                    ecrireCaisse(b, p.caisse);
+                }, b -> new MobPose(b.readInt(), lireCaisse(b)));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Serveur → clients : un mob se relève. */
+    public record MobFin(int mob) implements CustomPacketPayload {
+        public static final Type<MobFin> TYPE = new Type<>(RagdollWtf.id("mob_fin"));
+        public static final StreamCodec<FriendlyByteBuf, MobFin> CODEC = CustomPacketPayload.codec(
+                (p, b) -> b.writeInt(p.mob), b -> new MobFin(b.readInt()));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    private static void ecrireCaisse(FriendlyByteBuf b, double[] c) {
+        for (int i = 0; i < 3; i++) b.writeDouble(c[i]);
+        for (int i = 3; i < 7; i++) b.writeFloat((float) c[i]);
+    }
+
+    private static double[] lireCaisse(FriendlyByteBuf b) {
+        double[] c = new double[7];
+        for (int i = 0; i < 3; i++) c[i] = b.readDouble();
+        for (int i = 3; i < 7; i++) c[i] = b.readFloat();
+        return c;
+    }
+
     static void init() {
+        PayloadTypeRegistry.playS2C().register(MobDebut.TYPE, MobDebut.CODEC);
+        PayloadTypeRegistry.playS2C().register(MobPose.TYPE, MobPose.CODEC);
+        PayloadTypeRegistry.playS2C().register(MobFin.TYPE, MobFin.CODEC);
         PayloadTypeRegistry.playC2S().register(Debut.TYPE, Debut.CODEC);
         PayloadTypeRegistry.playC2S().register(MaPose.TYPE, MaPose.CODEC);
         PayloadTypeRegistry.playC2S().register(Choc.TYPE, Choc.CODEC);

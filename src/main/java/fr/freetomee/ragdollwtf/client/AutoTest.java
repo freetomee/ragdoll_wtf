@@ -63,7 +63,11 @@ final class AutoTest {
             return;
         }
         if (scene >= SCENES.size()) {
-            if (--fin == 0) mc.stop();
+            if (fin > 0 && --fin == 0) mc.stop();
+            if (fin < 0 && TestMobs.tick(mc)) {
+                RagdollWtf.LOGGER.info("AUTOTEST TERMINÉ : " + echecs + " échec(s) joueur");
+                fin = 40;
+            }
             return;
         }
         if (scene < 0) {
@@ -161,8 +165,7 @@ final class AutoTest {
         tombe = mort = false;
         message = "";
         if (scene >= SCENES.size()) {
-            RagdollWtf.LOGGER.info("AUTOTEST TERMINÉ : " + echecs + " échec(s)");
-            fin = 40;
+            fin = -1;
             return;
         }
         attente = scene == 0 ? 60 : 10;

@@ -1,5 +1,6 @@
 package fr.freetomee.ragdollwtf.client;
 
+import fr.freetomee.ragdollwtf.Obstacles;
 import fr.freetomee.ragdollwtf.RagdollWtf;
 import fr.freetomee.ragdollwtf.Reseau;
 import net.minecraft.ChatFormatting;
@@ -8,19 +9,13 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.EndGatewayBlock;
-import net.minecraft.world.level.block.EndPortalBlock;
-import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -53,7 +48,7 @@ public final class Detecteur {
         saut = true;
         ySol = p.getY();
         IGNORES.clear();
-        IGNORES.addAll(autour(p));
+        IGNORES.addAll(Obstacles.autour(p));
     }
 
     private static boolean impossible(LocalPlayer p) {
@@ -80,7 +75,7 @@ public final class Detecteur {
         if (!sol && solAvant) saut = p.getDeltaMovement().y > 0.1;
         // accroupi, on ne trébuche jamais
         boolean stable = p.isShiftKeyDown() || p.isCrouching() || repit > 0 || v > 3;
-        Set<Object> autour = autour(p);
+        Set<Object> autour = Obstacles.autour(p);
         IGNORES.retainAll(autour);
         if (!stable) chercher(mc, p, dx, dz, v, sol, autour);
         if (sol) {
@@ -155,35 +150,6 @@ public final class Detecteur {
         Entity autre = mc.level.getEntity(p.joueur());
         double v = Math.sqrt(p.vx() * p.vx() + p.vz() * p.vz());
         tomber(mc, texte("collision", autre == null ? Component.literal("?") : autre.getName()), p.vx() * 1.1, 0.10 + v * 0.3, p.vz() * 1.1, v, -1);
-    }
-
-    /** Ce qu'il y a dans les pieds du joueur : positions de blocs sans collision (herbe, torche...) et identifiants d'entités. */
-    private static Set<Object> autour(LocalPlayer p) {
-        Set<Object> r = new HashSet<>();
-        Level l = p.level();
-        AABB b = p.getBoundingBox();
-        AABB pieds = new AABB(b.minX + 0.02, p.getY() + 0.01, b.minZ + 0.02, b.maxX - 0.02, p.getY() + 0.35, b.maxZ - 0.02);
-        for (BlockPos i : BlockPos.betweenClosed(BlockPos.containing(pieds.minX, pieds.minY, pieds.minZ), BlockPos.containing(pieds.maxX, pieds.maxY, pieds.maxZ))) {
-            BlockState s = l.getBlockState(i);
-            if (s.isAir() || !s.getFluidState().isEmpty() || s.is(BlockTags.CLIMBABLE) || s.getBlock() instanceof NetherPortalBlock
-                    || s.getBlock() instanceof EndPortalBlock || s.getBlock() instanceof EndGatewayBlock) continue;
-            if (!s.getCollisionShape(l, i).isEmpty()) continue;
-            VoxelShape f = s.getShape(l, i);
-            if (f.isEmpty()) continue;
-            for (AABB a : f.toAabbs()) {
-                if (a.move(i).intersects(pieds)) {
-                    r.add(i.immutable());
-                    break;
-                }
-            }
-        }
-        for (Entity e : l.getEntities(p, pieds.inflate(0.06, 0, 0.06), e -> genant(p, e))) r.add(e.getId());
-        return r;
-    }
-
-    private static boolean genant(LocalPlayer p, Entity e) {
-        if (e.isSpectator() || !e.isAlive() || e.isPassengerOfSameVehicle(p) || e instanceof BlockAttachedEntity) return false;
-        return e instanceof ItemEntity || e instanceof LivingEntity || e instanceof AreaEffectCloud || e.isPickable();
     }
 
     private static Component nom(Entity e) {

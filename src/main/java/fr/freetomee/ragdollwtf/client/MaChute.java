@@ -1,7 +1,9 @@
 package fr.freetomee.ragdollwtf.client;
 
 import fr.freetomee.ragdollwtf.EnRagdoll;
+import fr.freetomee.ragdollwtf.Obstacles;
 import fr.freetomee.ragdollwtf.Reseau;
+import fr.freetomee.ragdollwtf.Serveur;
 import fr.freetomee.ragdollwtf.physique.Ragdoll;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.CameraType;
@@ -12,11 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /** Ma propre chute : simulation du ragdoll, déplacement du joueur avec lui, caméra, et chocs envoyés au serveur. */
 public final class MaChute {
@@ -79,7 +77,7 @@ public final class MaChute {
         Level l = p.level();
         var torse = ragdoll.torse();
         ragdoll.liquide = l.getFluidState(BlockPos.containing(torse.px, torse.py + 0.1, torse.pz)).isEmpty() ? 0 : 1;
-        ragdoll.tick((x0, y0, z0, x1, y1, z1) -> boites(p, x0, y0, z0, x1, y1, z1));
+        ragdoll.tick(Obstacles.collisions(p));
         // le joueur suit son torse
         Vec3 cible = new Vec3(torse.px, torse.py - DEMI, torse.pz);
         Vec3 pas = cible.subtract(p.position());
@@ -89,13 +87,6 @@ public final class MaChute {
         if (p.position().distanceToSqr(cible) > 1.2 && l.noCollision(p, p.getBoundingBox().move(cible.subtract(p.position())))) p.setPos(cible);
         p.setDeltaMovement(v[0], v[1], v[2]);
         Vues.mienne(p.getId(), ragdoll);
-    }
-
-    private static List<double[]> boites(Player p, double x0, double y0, double z0, double x1, double y1, double z1) {
-        List<double[]> r = new ArrayList<>();
-        for (var forme : p.level().getBlockCollisions(p, new AABB(x0, y0, z0, x1, y1, z1)))
-            for (AABB b : forme.toAabbs()) r.add(new double[]{b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ});
-        return r;
     }
 
     static void tick(Minecraft mc) {
@@ -117,7 +108,7 @@ public final class MaChute {
         chocs();
         boolean tranquille = ragdoll.liquide > 0.5 ? age > 8 : ragdoll.agitation() < 0.03 && ragdoll.toucheSol;
         calme = tranquille ? calme + 1 : 0;
-        if (age >= 14 && calme >= 7 || age > 400 && ragdoll.toucheSol) arreter(mc, true);
+        if (age >= 14 && calme >= (ragdoll.liquide > 0.5 ? 7 : Serveur.TEMPS_AU_SOL) || age > 420 && ragdoll.toucheSol) arreter(mc, true);
     }
 
     /** Un choc s'étale sur quelques ticks : on n'envoie que le plus fort. */

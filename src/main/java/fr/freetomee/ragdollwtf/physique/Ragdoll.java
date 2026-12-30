@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * La poupée de chiffon : 6 morceaux rigides reliés par des articulations, qui tombent, roulent et
+ * La poupée de chiffon : des morceaux rigides (6 pour un joueur) reliés par des articulations, qui tombent, roulent et
  * rebondissent contre les vraies boîtes de collision du monde (dynamique par positions).
  * Aucune dépendance à Minecraft : unités en blocs et en ticks.
  */
@@ -30,9 +30,12 @@ public final class Ragdoll {
     private static final double FROTTEMENT = 0.55;
     private static final double REBOND = 0.22;
 
-    public final Corps[] corps = new Corps[NB];
+    public final Corps[] corps;
+    private final Lien[] liens;
+    /** Le morceau principal (torse). */
+    public final int principal;
     /** État (position + orientation) au tick précédent, pour l'interpolation. */
-    public double[][] avant = new double[NB][];
+    public double[][] avant;
     /** Vitesse perdue d'un coup pendant ce tick (0 si aucun choc). */
     public double choc;
     public boolean toucheSol;
@@ -43,12 +46,112 @@ public final class Ragdoll {
     private final double[] r1 = new double[3], r2 = new double[3], t1 = new double[3], t2 = new double[3], n = new double[3];
 
     /**
+     * Articulation entre deux morceaux.
+     *
+     * @param ra     point d'attache dans le repère du morceau a (depuis son centre)
+     * @param rb     point d'attache dans le repère du morceau b
+     * @param repos  orientation de b par rapport à a au repos (x, y, z, w)
+     * @param limite pliure maximale autour du repos (radians)
+     * @param amorti freinage de la rotation
+     */
+    public record Lien(int a, int b, double[] ra, double[] rb, double[] repos, double limite, double amorti) {
+    }
+
+    /** Ragdoll quelconque (mobs) : les morceaux sont déjà placés dans le monde. */
+    public Ragdoll(Corps[] corps, Lien[] liens, int principal) {
+        this.corps = corps;
+        this.liens = liens;
+        this.principal = principal;
+        this.avant = etats();
+    }
+
+    /**
+     * Un mob vu par le serveur : une seule caisse rigide de la taille de son corps, qui bascule et roule.
+     *
+     * @param l largeur de la boîte de collision
+     * @param h hauteur de la boîte de collision
+     * @param debout sur deux pattes (zombie) ou à quatre pattes (vache)
+     */
+    public static Ragdoll caisse(double x, double y, double z, float yaw, double l, double h, boolean debout, double vx, double vy, double vz, double elan, long graine) {
+        Random a = new Random(graine);
+        // debout (zombie) : une planche ; à quatre pattes (vache) : juste le corps, sans les pattes
+        Corps c = debout ? new Corps(l * 0.42, h * 0.47, l * 0.22, 3) : new Corps(l * 0.38, Math.min(h * 0.27, l * 0.42), l * 0.5, 3);
+        double t = Math.toRadians(-yaw) / 2;
+        c.qy = Math.sin(t);
+        c.qw = Math.cos(t);
+        c.px = x;
+        c.py = y + hauteurCaisse(h, debout);
+        c.pz = z;
+        double hv = Math.sqrt(vx * vx + vz * vz);
+        double dx = hv > 1e-4 ? vx / hv : -Math.sin(Math.toRadians(yaw)), dz = hv > 1e-4 ? vz / hv : Math.cos(Math.toRadians(yaw));
+        double spin = 0.13 + elan * 0.55 + a.nextDouble() * 0.05;
+        // un peu de roulis pour finir sur le côté
+        double roulis = (a.nextBoolean() ? 1 : -1) * (debout ? 0.03 : 0.10 + a.nextDouble() * 0.12);
+        c.wx = dz * spin + dx * roulis;
+        c.wz = -dx * spin + dz * roulis;
+        c.wy = (a.nextDouble() - 0.5) * 0.14;
+        // les pieds restent sur place, le haut part en avant
+        double bras = hauteurCaisse(h, debout) * spin * 0.8;
+        c.vx = vx + dx * bras;
+        c.vy = vy;
+        c.vz = vz + dz * bras;
+        return new Ragdoll(new Corps[]{c}, new Lien[0], 0);
+    }
+
+    /** Hauteur du centre de la caisse au-dessus des pieds. */
+    public static double hauteurCaisse(double h, boolean debout) {
+        return debout ? h * 0.5 : h * 0.62;
+    }
+
+    /** Altitude du point le plus bas. */
+    public double bas() {
+        double m = 1e30;
+        for (Corps c : corps)
+            for (int k = 0; k < 8; k++) {
+                coin(c, k, r1);
+                m = Math.min(m, c.py + r1[1]);
+            }
+        return m;
+    }
+
+    /** Tire le morceau principal vers une position et une orientation (les autres suivent en ballottant). */
+    public void guider(double[] cible, double[] cibleAvant) {
+        Corps c = corps[principal];
+        double ex = cible[0] - c.px, ey = cible[1] - c.py, ez = cible[2] - c.pz;
+        if (ex * ex + ey * ey + ez * ez > 9) {
+            for (Corps m : corps) {
+                m.px += ex;
+                m.py += ey;
+                m.pz += ez;
+            }
+            avant = etats();
+            ex = ey = ez = 0;
+        }
+        c.vx = cible[0] - cibleAvant[0] + ex * 0.5;
+        c.vy = cible[1] - cibleAvant[1] + ey * 0.5 + GRAVITE * 0.5;
+        c.vz = cible[2] - cibleAvant[2] + ez * 0.5;
+        // rotation qui reste à faire : cible × inverse(actuelle)
+        double x = -cible[6] * c.qx + cible[3] * c.qw - cible[4] * c.qz + cible[5] * c.qy;
+        double y = -cible[6] * c.qy + cible[4] * c.qw - cible[5] * c.qx + cible[3] * c.qz;
+        double z = -cible[6] * c.qz + cible[5] * c.qw - cible[3] * c.qy + cible[4] * c.qx;
+        double w = cible[6] * c.qw + cible[3] * c.qx + cible[4] * c.qy + cible[5] * c.qz;
+        double s = Math.sqrt(x * x + y * y + z * z);
+        double k = s < 1e-6 ? 0 : 2 * Math.atan2(s, Math.abs(w)) / s * (w < 0 ? -1 : 1) * 0.5;
+        c.wx = x * k;
+        c.wy = y * k;
+        c.wz = z * k;
+    }
+
+    /**
      * @param yaw   rotation du corps (degrés, comme Minecraft)
      * @param vx    vitesse au moment de la chute
      * @param elan  force du décollage
      */
     public Ragdoll(double x, double y, double z, float yaw, double vx, double vy, double vz, double elan, long graine) {
         Random h = new Random(graine);
+        corps = new Corps[NB];
+        principal = TORSE;
+        liens = new Lien[NB - 1];
         double a = Math.toRadians(180 - yaw) / 2;
         // rotation du joueur (autour de y) puis passage du repère du modèle au monde (demi-tour autour de z)
         double sy = Math.sin(a), cy = Math.cos(a);
@@ -80,19 +183,25 @@ public final class Ragdoll {
                 c.wx -= dz * (0.25 + h.nextDouble() * 0.2);
                 c.wz += dx * (0.25 + h.nextDouble() * 0.2);
             }
-            avant[i] = c.etat();
         }
+        for (int i = 0, n = 0; i < NB; i++) {
+            if (i == TORSE) continue;
+            double[] p = PIVOTS[i], a0 = CENTRES[TORSE], b0 = CENTRES[i];
+            liens[n++] = new Lien(TORSE, i, new double[]{(p[0] - a0[0]) * PX, (p[1] - a0[1]) * PX, (p[2] - a0[2]) * PX},
+                    new double[]{(p[0] - b0[0]) * PX, (p[1] - b0[1]) * PX, (p[2] - b0[2]) * PX}, new double[]{0, 0, 0, 1}, LIMITES[i], i == TETE ? 0.45 : 0.16);
+        }
+        avant = etats();
     }
 
-    /** Positions et orientations des 6 morceaux : x, y, z, qx, qy, qz, qw. */
+    /** Positions et orientations des morceaux : x, y, z, qx, qy, qz, qw. */
     public double[][] etats() {
-        double[][] e = new double[NB][];
-        for (int i = 0; i < NB; i++) e[i] = corps[i].etat();
+        double[][] e = new double[corps.length][];
+        for (int i = 0; i < corps.length; i++) e[i] = corps[i].etat();
         return e;
     }
 
     public Corps torse() {
-        return corps[TORSE];
+        return corps[principal];
     }
 
     /** Vitesse du centre de gravité. */
@@ -110,7 +219,7 @@ public final class Ragdoll {
     /** Agitation générale (sert à savoir quand on peut se relever). */
     public double agitation() {
         double e = 0;
-        for (int i = 0; i < NB; i++) {
+        for (int i = 0; i < corps.length; i++) {
             double[] a = avant[i];
             Corps c = corps[i];
             e = Math.max(e, Math.abs(c.px - a[0]) + Math.abs(c.py - a[1]) + Math.abs(c.pz - a[2]));
@@ -130,10 +239,10 @@ public final class Ragdoll {
     public void tick(Collisions monde) {
         double[] v0 = vitesse();
         double x0 = 1e30, y0 = 1e30, z0 = 1e30, x1 = -1e30, y1 = -1e30, z1 = -1e30;
-        for (int i = 0; i < NB; i++) {
+        for (int i = 0; i < corps.length; i++) {
             Corps c = corps[i];
             avant[i] = c.etat();
-            double m = 0.55;
+            double m = 0.12 + Math.sqrt(c.hx * c.hx + c.hy * c.hy + c.hz * c.hz);
             x0 = Math.min(x0, c.px + Math.min(0, c.vx) - m);
             y0 = Math.min(y0, c.py + Math.min(0, c.vy) - m);
             z0 = Math.min(z0, c.pz + Math.min(0, c.vz) - m);
@@ -157,8 +266,8 @@ public final class Ragdoll {
     private void sousPas(double h, List<double[]> boites) {
         double airL = Math.pow(liquide > 0.3 ? 0.80 : 0.985, h), airA = Math.pow(liquide > 0.3 ? 0.80 : 0.96, h);
         double g = GRAVITE * (1 - 0.95 * liquide);
-        double[] v2 = new double[NB];
-        for (int i = 0; i < NB; i++) {
+        double[] v2 = new double[corps.length];
+        for (int i = 0; i < corps.length; i++) {
             Corps c = corps[i];
             c.retenir();
             c.vy -= g * h;
@@ -178,10 +287,10 @@ public final class Ragdoll {
             c.pivoter(c.wx * h, c.wy * h, c.wz * h);
         }
         for (int it = 0; it < 3; it++) {
-            for (int i = 0; i < NB; i++) if (i != TORSE) articulation(i);
-            for (int i = 0; i < NB; i++) contacts(corps[i], boites);
+            for (Lien l : liens) articulation(l);
+            for (int i = 0; i < corps.length; i++) contacts(corps[i], boites);
         }
-        for (int i = 0; i < NB; i++) {
+        for (int i = 0; i < corps.length; i++) {
             Corps c = corps[i];
             c.vx = (c.px - c.ax) / h;
             c.vy = (c.py - c.ay) / h;
@@ -208,24 +317,21 @@ public final class Ragdoll {
                 c.wz *= 1.4 / w;
             }
         }
-        for (int i = 0; i < NB; i++) rebonds(corps[i], h, boites);
+        for (int i = 0; i < corps.length; i++) rebonds(corps[i], h, boites);
         // amortissement des articulations : les membres ballottent sans tourner en hélice
-        Corps t = corps[TORSE];
-        for (int i = 0; i < NB; i++) {
-            if (i == TORSE) continue;
-            Corps c = corps[i];
-            double k = Math.min(1, (i == TETE ? 0.45 : 0.16) * h);
+        for (Lien l : liens) {
+            Corps t = corps[l.a], c = corps[l.b];
+            double k = Math.min(1, l.amorti * h);
             c.wx += (t.wx - c.wx) * k;
             c.wy += (t.wy - c.wy) * k;
             c.wz += (t.wz - c.wz) * k;
         }
     }
 
-    private void articulation(int i) {
-        Corps a = corps[TORSE], b = corps[i];
-        double jx = PIVOTS[i][0], jy = PIVOTS[i][1], jz = PIVOTS[i][2];
-        a.versMonde((jx - CENTRES[TORSE][0]) * PX, (jy - CENTRES[TORSE][1]) * PX, (jz - CENTRES[TORSE][2]) * PX, r1);
-        b.versMonde((jx - CENTRES[i][0]) * PX, (jy - CENTRES[i][1]) * PX, (jz - CENTRES[i][2]) * PX, r2);
+    private void articulation(Lien l0) {
+        Corps a = corps[l0.a], b = corps[l0.b];
+        a.versMonde(l0.ra[0], l0.ra[1], l0.ra[2], r1);
+        b.versMonde(l0.rb[0], l0.rb[1], l0.rb[2], r2);
         double dx = b.px + r2[0] - a.px - r1[0], dy = b.py + r2[1] - a.py - r1[1], dz = b.pz + r2[2] - a.pz - r1[2];
         double c = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (c > 1e-9) {
@@ -235,11 +341,16 @@ public final class Ragdoll {
             appliquer(a, r1, nx * l, ny * l, nz * l);
             appliquer(b, r2, -nx * l, -ny * l, -nz * l);
         }
-        // limite de pliure : rotation relative au torse
-        double x = b.qx * a.qw - b.qw * a.qx - b.qy * a.qz + b.qz * a.qy;
-        double y = b.qy * a.qw - b.qw * a.qy - b.qz * a.qx + b.qx * a.qz;
-        double z = b.qz * a.qw - b.qw * a.qz - b.qx * a.qy + b.qy * a.qx;
-        double q = b.qw * a.qw + b.qx * a.qx + b.qy * a.qy + b.qz * a.qz;
+        // limite de pliure : rotation par rapport à la position de repos
+        double[] e = l0.repos;
+        double ax = a.qw * e[0] + a.qx * e[3] + a.qy * e[2] - a.qz * e[1];
+        double ay = a.qw * e[1] + a.qy * e[3] + a.qz * e[0] - a.qx * e[2];
+        double az = a.qw * e[2] + a.qz * e[3] + a.qx * e[1] - a.qy * e[0];
+        double aw = a.qw * e[3] - a.qx * e[0] - a.qy * e[1] - a.qz * e[2];
+        double x = b.qx * aw - b.qw * ax - b.qy * az + b.qz * ay;
+        double y = b.qy * aw - b.qw * ay - b.qz * ax + b.qx * az;
+        double z = b.qz * aw - b.qw * az - b.qx * ay + b.qy * ax;
+        double q = b.qw * aw + b.qx * ax + b.qy * ay + b.qz * az;
         if (q < 0) {
             x = -x;
             y = -y;
@@ -248,12 +359,12 @@ public final class Ragdoll {
         }
         double s = Math.sqrt(x * x + y * y + z * z);
         double angle = 2 * Math.atan2(s, q);
-        if (angle > LIMITES[i] && s > 1e-9) {
+        if (angle > l0.limite && s > 1e-9) {
             double nx = x / s, ny = y / s, nz = z / s;
             a.inverseInertie(nx, ny, nz, t1);
             b.inverseInertie(nx, ny, nz, t2);
             double wa = t1[0] * nx + t1[1] * ny + t1[2] * nz, wb = t2[0] * nx + t2[1] * ny + t2[2] * nz;
-            double l = (angle - LIMITES[i]) * 0.6 / (wa + wb);
+            double l = (angle - l0.limite) * 0.6 / (wa + wb);
             a.pivoter(t1[0] * l, t1[1] * l, t1[2] * l);
             b.pivoter(-t2[0] * l, -t2[1] * l, -t2[2] * l);
         }

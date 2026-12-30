@@ -22,7 +22,7 @@ public final class Corps {
     final double masse, iMasse;
     final double iix, iiy, iiz;
 
-    Corps(double hx, double hy, double hz, double masse) {
+    public Corps(double hx, double hy, double hz, double masse) {
         this.hx = hx;
         this.hy = hy;
         this.hz = hz;
@@ -36,11 +36,11 @@ public final class Corps {
     }
 
     /** Vecteur local → monde. */
-    void versMonde(double x, double y, double z, double[] r) {
+    public void versMonde(double x, double y, double z, double[] r) {
         tourner(qx, qy, qz, qw, x, y, z, r);
     }
 
-    static void tourner(double qx, double qy, double qz, double qw, double x, double y, double z, double[] r) {
+    public static void tourner(double qx, double qy, double qz, double qw, double x, double y, double z, double[] r) {
         double tx = 2 * (qy * z - qz * y), ty = 2 * (qz * x - qx * z), tz = 2 * (qx * y - qy * x);
         r[0] = x + qw * tx + (qy * tz - qz * ty);
         r[1] = y + qw * ty + (qz * tx - qx * tz);
@@ -73,6 +73,16 @@ public final class Corps {
         qw = nw * l;
     }
 
+    public void placer(double[] e) {
+        px = e[0];
+        py = e[1];
+        pz = e[2];
+        qx = e[3];
+        qy = e[4];
+        qz = e[5];
+        qw = e[6];
+    }
+
     void retenir() {
         ax = px;
         ay = py;
@@ -83,7 +93,7 @@ public final class Corps {
         aqw = qw;
     }
 
-    double[] etat() {
+    public double[] etat() {
         return new double[]{px, py, pz, qx, qy, qz, qw};
     }
 }
