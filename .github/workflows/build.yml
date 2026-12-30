@@ -41,21 +41,21 @@ jobs:
           gradle build --stacktrace 2>&1 | tee build.log
 
       - name: Tester le démarrage du serveur
-        if: steps.compile.outcome == 'success'
+        if: steps.compile.outcome == 'success' && !contains(github.event.head_commit.message, '[classes]')
         continue-on-error: true
         run: bash .github/scripts/server_test.sh
 
       - name: Tester le démarrage du jeu (client)
-        if: steps.compile.outcome == 'success'
+        if: steps.compile.outcome == 'success' && !contains(github.event.head_commit.message, '[classes]')
         continue-on-error: true
         run: bash .github/scripts/client_test.sh
 
       - name: Signatures utiles si la compilation rate (debug)
-        if: steps.compile.outcome != 'success'
+        if: steps.compile.outcome != 'success' || contains(github.event.head_commit.message, '[classes]')
         run: bash .github/scripts/inspect.sh
 
       - name: Envoyer le .jar en téléchargement
-        if: steps.compile.outcome == 'success'
+        if: steps.compile.outcome == 'success' && !contains(github.event.head_commit.message, '[classes]')
         uses: actions/upload-artifact@v4
         with:
           name: ragdoll-wtf

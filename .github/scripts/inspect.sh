@@ -16,6 +16,6 @@ if [ -f .github/scripts/javap_code.txt ]; then
   while read -r cls; do
     [ -z "$cls" ] && continue
     echo "===== $cls" >> ci-out/javap_code.txt
-    javap -p -c -cp "$CP" "$cls" >> ci-out/javap_code.txt 2>&1
+    javap -p -c -cp "$CP" "$cls" 2>&1 | grep -E "^  [a-z].*\(|invoke" | sed -E 's/^ +[0-9]+: //; s/#[0-9]+(, +[0-9]+)? +//' >> ci-out/javap_code.txt
   done < .github/scripts/javap_code.txt
 fi
