@@ -1,0 +1,4 @@
+SERVEUR OK
+29:	- fabric-dimensions-v1 4.0.28+4fc5413f3e
+82:[12:18:38] [Server thread/INFO] (Ragdoll WTF) SELFTEST mort : [Minecraft] faceplanted a little too hard
+83:[12:18:38] [Server thread/INFO] (Ragdoll WTF) SELFTEST TERMINÉ : 6 OK, 0 échecs

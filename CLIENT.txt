@@ -1,0 +1,135 @@
+CLIENT KO
+224:[12:19:37] [Render thread/INFO] (Ragdoll WTF) AUTOTEST pixel : « » You tripped over 1 pixel of Grass Block » en x=4.77, caméra THIRD_PERSON_BACK
+226:[12:19:40] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK pixel : durée 41 ticks, vie 20.0 → 18.328707, distance 7.6, descente 0.0, objets restants 108/116, objets au sol 54
+227:[12:19:42] [Render thread/INFO] (Ragdoll WTF) AUTOTEST herbe : « » You tripped over 13 pixels of Short Grass » en x=4.93, caméra THIRD_PERSON_BACK
+229:[12:19:44] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK herbe : durée 42 ticks, vie 20.0 → 18.4375, distance 8.8, descente 0.0, objets restants 106/116, objets au sol 2
+230:[12:19:47] [Render thread/INFO] (Ragdoll WTF) AUTOTEST dalle : « » You tripped over 8 pixels of Oak Slab » en x=3.91, caméra THIRD_PERSON_BACK
+231:[12:19:49] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK dalle : durée 42 ticks, vie 20.0 → 18.302778, distance 7.0, descente 0.0, objets restants 116/116, objets au sol 0
+232:[12:19:52] [Render thread/INFO] (Ragdoll WTF) AUTOTEST tapis : « » You tripped over 1 pixel of Red Carpet » en x=3.91, caméra THIRD_PERSON_BACK
+233:[12:19:54] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK tapis : durée 40 ticks, vie 20.0 → 18.112862, distance 6.8, descente 0.0, objets restants 105/116, objets au sol 2
+234:[12:19:56] [Render thread/INFO] (Ragdoll WTF) AUTOTEST lit : « » You tripped over 9 pixels of Orange Bed » en x=3.91, caméra THIRD_PERSON_BACK
+235:[12:19:59] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK lit : durée 42 ticks, vie 20.0 → 17.801413, distance 6.9, descente 0.0, objets restants 115/116, objets au sol 1
+236:[12:20:02] [Render thread/INFO] (Ragdoll WTF) AUTOTEST marche_ratee : « » You misjudged a step down onto Grass Block » en x=6.23, caméra THIRD_PERSON_BACK
+237:[12:20:04] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK marche_ratee : durée 49 ticks, vie 20.0 → 18.075933, distance 8.2, descente 1.0, objets restants 116/116, objets au sol 1
+238:[12:20:07] [Render thread/INFO] (Ragdoll WTF) AUTOTEST objet : « » You tripped over Melon Slice » en x=5.21, caméra THIRD_PERSON_BACK
+239:[12:20:10] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK objet : durée 41 ticks, vie 20.0 → 18.176506, distance 8.3, descente 0.0, objets restants 101/116, objets au sol 5
+243:[12:20:12] [Render thread/INFO] (Ragdoll WTF) AUTOTEST lapin : « » You tripped over Rabbit » en x=4.99, caméra THIRD_PERSON_BACK
+244:[12:20:14] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK lapin : durée 40 ticks, vie 20.0 → 19.125883, distance 7.8, descente 0.0, objets restants 112/116, objets au sol 1
+246:[12:20:18] [Render thread/INFO] (Ragdoll WTF) AUTOTEST mur : « » You ran straight into a wall » en x=7.70, caméra THIRD_PERSON_BACK
+247:[12:20:20] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK mur : durée 42 ticks, vie 20.0 → 18.403938, distance 5.1, descente 0.0, objets restants 116/116, objets au sol 1
+248:[12:20:22] [Render thread/INFO] (Ragdoll WTF) AUTOTEST souffle_du_dragon : « » You tripped over Dragon's Breath » en x=3.69, caméra THIRD_PERSON_BACK
+249:[12:20:25] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK souffle_du_dragon : durée 41 ticks, vie 20.0 → 18.14471, distance 6.5, descente 0.0, objets restants 101/116, objets au sol 3
+250:[12:20:31] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK accroupi : durée 0 ticks, vie 20.0 → 20.0, distance 5.7, descente 0.0, objets restants 116/116, objets au sol 0
+251:[12:20:32] [Render thread/INFO] (Ragdoll WTF) AUTOTEST percute : « » You and Player9 collided » en x=0.93, caméra THIRD_PERSON_BACK
+252:[12:20:34] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK percute : durée 40 ticks, vie 20.0 → 18.244122, distance 4.2, descente 0.0, objets restants 115/116, objets au sol 1
+253:[12:20:41] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK pixel_en_sautant : durée 0 ticks, vie 20.0 → 20.0, distance 16.0, descente 0.0, objets restants 116/116, objets au sol 0
+254:[12:20:43] [Render thread/INFO] (Ragdoll WTF) AUTOTEST escaliers_descente : « » You tripped on Fern » en x=2.97, caméra THIRD_PERSON_BACK
+255:[12:20:46] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK escaliers_descente : durée 66 ticks, vie 20.0 → 16.987616, distance 15.6, descente 10.0, objets restants 77/116, objets au sol 6
+256:[12:20:48] [Render thread/INFO] (Ragdoll WTF) AUTOTEST falaise : « » You tripped on Fern » en x=2.97, caméra THIRD_PERSON_BACK
+259:[12:20:51] [Render thread/INFO] (Ragdoll WTF) AUTOTEST falaise : mort
+260:[12:20:51] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK falaise : durée 46 ticks, vie 20.0 → 0.0, distance 16.4, descente 50.0, objets restants 0/116, objets au sol 13
+262:[12:20:52] [Server thread/INFO] (Ragdoll WTF) AUTOTEST mobs : 100 types
+263:[12:21:01] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK mobs lot 0 : 12/12 relevés : cow slime elder_guardian chicken zombie spider sheep horse creeper iron_golem wolf villager
+266:[12:21:09] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK mobs lot 1 : 12/12 relevés : allay armadillo axolotl bat bee blaze bogged breeze camel camel_husk cat cave_spider
+267:[12:21:16] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK mobs lot 2 : 12/12 relevés : chicken cod copper_golem cow creaking creeper dolphin donkey drowned elder_guardian enderman endermite
+268:[12:21:23] [Render thread/INFO] (Ragdoll WTF) AUTOTEST   pas relevé : Giant['Giant'/1457, l='ServerLevel[world]', x=1.80, y=85.00, z=29.20]
+269:[12:21:23] [Render thread/INFO] (Ragdoll WTF) AUTOTEST ÉCHEC mobs lot 3 : 11/12 relevés : evoker fox frog ghast happy_ghast giant glow_squid goat guardian hoglin horse husk
+270:[12:21:30] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK mobs lot 4 : 12/12 relevés : illusioner iron_golem llama magma_cube mooshroom mule nautilus ocelot panda parched parrot phantom
+271:[12:21:38] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK mobs lot 5 : 12/12 relevés : pig piglin piglin_brute pillager polar_bear pufferfish rabbit ravager salmon sheep shulker silverfish
+272:[12:21:45] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK mobs lot 6 : 12/12 relevés : skeleton skeleton_horse slime sniffer snow_golem spider squid stray strider tadpole trader_llama tropical_fish
+273:[12:21:52] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK mobs lot 7 : 12/12 relevés : turtle vex villager vindicator wandering_trader warden witch wither wither_skeleton wolf zoglin zombie
+276:[12:21:59] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK mobs lot 8 : 4/4 relevés : zombie_horse zombie_nautilus zombie_villager zombified_piglin
+278:[12:22:20] [Render thread/INFO] (Ragdoll WTF) AUTOTEST OK prairie : 151 chutes en 20 s avec 40 mobs, 8.4 ms par tick, 167 mobs encore en vie, 9 ips
+279:[12:22:20] [Render thread/INFO] (Ragdoll WTF) AUTOTEST TERMINÉ : 0 échec(s) joueur
+00_pixel_04.png
+00_pixel_09.png
+00_pixel_14.png
+00_pixel_20.png
+00_pixel_30.png
+01_herbe_04.png
+01_herbe_09.png
+01_herbe_14.png
+01_herbe_20.png
+01_herbe_30.png
+02_dalle_04.png
+02_dalle_09.png
+02_dalle_14.png
+02_dalle_20.png
+02_dalle_30.png
+07_lapin_04.png
+07_lapin_09.png
+07_lapin_14.png
+07_lapin_20.png
+07_lapin_30.png
+08_mur_04.png
+08_mur_09.png
+08_mur_14.png
+08_mur_20.png
+08_mur_30.png
+11_percute_04.png
+11_percute_09.png
+11_percute_14.png
+11_percute_20.png
+11_percute_30.png
+13_escaliers_descente_04.png
+13_escaliers_descente_09.png
+13_escaliers_descente_14.png
+13_escaliers_descente_20.png
+13_escaliers_descente_30.png
+13_escaliers_descente_45.png
+14_falaise_04.png
+14_falaise_09.png
+14_falaise_14.png
+14_falaise_20.png
+14_falaise_30.png
+14_falaise_45.png
+14_falaise_mort.png
+mobs_0_00.png
+mobs_0_06.png
+mobs_0_13.png
+mobs_0_30.png
+mobs_0_fin.png
+mobs_1_00.png
+mobs_1_06.png
+mobs_1_13.png
+mobs_1_30.png
+mobs_1_fin.png
+mobs_2_00.png
+mobs_2_06.png
+mobs_2_13.png
+mobs_2_30.png
+mobs_2_fin.png
+mobs_3_00.png
+mobs_3_06.png
+mobs_3_13.png
+mobs_3_30.png
+mobs_3_fin.png
+mobs_4_00.png
+mobs_4_06.png
+mobs_4_13.png
+mobs_4_30.png
+mobs_4_fin.png
+mobs_5_00.png
+mobs_5_06.png
+mobs_5_13.png
+mobs_5_30.png
+mobs_5_fin.png
+mobs_6_00.png
+mobs_6_06.png
+mobs_6_13.png
+mobs_6_30.png
+mobs_6_fin.png
+mobs_7_00.png
+mobs_7_06.png
+mobs_7_13.png
+mobs_7_30.png
+mobs_7_fin.png
+mobs_8_00.png
+mobs_8_06.png
+mobs_8_13.png
+mobs_8_30.png
+mobs_8_fin.png
+prairie_060.png
+prairie_120.png
+prairie_200.png
+prairie_320.png
