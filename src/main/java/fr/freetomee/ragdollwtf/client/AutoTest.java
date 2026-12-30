@@ -18,10 +18,10 @@ final class AutoTest {
     }
 
     private static final List<Scene> SCENES = new ArrayList<>();
-    private static int scene = -1, t, attente = 100, echecs, debutChute, dernierTick;
+    private static int scene = -2, t, attente = 100, fin, echecs, debutChute, dernierTick;
     private static boolean tombe, mort;
     private static float vieAvant, vieMin;
-    private static double xAvant, yMin;
+    private static double xAvant, yAvant, yMin;
     private static int objetsAvant;
     static String message = "";
 
@@ -45,12 +45,14 @@ final class AutoTest {
         SCENES.add(new Scene("souffle_du_dragon", "over Dragon's Breath", false, false, false, false,
                 "summon area_effect_cloud 5.5 151 0.5 {Radius:1.5f,Duration:300,custom_particle:{type:\"minecraft:dragon_breath\"}}", DEPART));
         SCENES.add(new Scene("accroupi", null, false, true, false, false, "fill 2 151 -1 9 151 1 minecraft:short_grass", DEPART));
+        SCENES.add(new Scene("percute", "collided", false, false, false, true, DEPART, "!percute"));
+        SCENES.add(new Scene("pixel_en_sautant", null, false, false, true, false, "fill 4 151 -6 60 151 6 minecraft:red_carpet", DEPART));
         SCENES.add(new Scene("escaliers_descente", "", true, false, false, true, "fill -6 150 -6 60 150 6 minecraft:air",
                 "fill -6 150 -6 3 150 6 minecraft:grass_block", "setblock 3 151 0 minecraft:fern",
                 "fill 4 149 -6 4 149 6 minecraft:stone", "fill 5 148 -6 5 148 6 minecraft:stone", "fill 6 147 -6 6 147 6 minecraft:stone", "fill 7 146 -6 7 146 6 minecraft:stone",
                 "fill 8 145 -6 8 145 6 minecraft:stone", "fill 9 144 -6 9 144 6 minecraft:stone", "fill 10 143 -6 10 143 6 minecraft:stone", "fill 11 142 -6 11 142 6 minecraft:stone",
                 "fill 12 141 -6 12 141 6 minecraft:stone", "fill 13 140 -6 40 140 6 minecraft:grass_block", DEPART));
-        SCENES.add(new Scene("falaise", "", true, false, false, true, "fill 4 140 -6 40 149 6 minecraft:air", "fill -6 100 -10 40 100 10 minecraft:grass_block", "setblock 3 151 0 minecraft:fern", DEPART));
+        SCENES.add(new Scene("falaise", "", true, false, false, true, "fill 4 140 -6 60 150 6 minecraft:air", "fill -6 100 -10 40 100 10 minecraft:grass_block", "setblock 3 151 0 minecraft:fern", DEPART));
     }
 
     static void tick(Minecraft mc) {
@@ -60,10 +62,20 @@ final class AutoTest {
             attente--;
             return;
         }
-        if (scene >= SCENES.size()) return;
+        if (scene >= SCENES.size()) {
+            if (--fin == 0) mc.stop();
+            return;
+        }
         if (scene < 0) {
-            commandes(mc, "time set noon", "difficulty peaceful", "gamemode survival @a");
-            suivante(mc);
+            if (++scene == -1) {
+                // on charge d'abord le terrain
+                commandes(mc, "time set noon", "difficulty peaceful", "gamemode creative @a", "tp @a 10 170 0");
+                attente = 120;
+            } else {
+                scene = -1;
+                commandes(mc, "gamemode survival @a");
+                suivante(mc);
+            }
             return;
         }
         Scene s = SCENES.get(scene);
@@ -75,10 +87,19 @@ final class AutoTest {
         if (t == 24) {
             vieAvant = vieMin = mc.player.getHealth();
             xAvant = mc.player.getX();
-            yMin = mc.player.getY();
+            yAvant = yMin = mc.player.getY();
             mc.options.keyUp.setDown(true);
             mc.options.keySprint.setDown(s.course);
             mc.options.keyShift.setDown(s.accroupi);
+            mc.options.keyJump.setDown(s.saut);
+            // un autre joueur nous rentre dedans (envoyé par le serveur, comme en multijoueur)
+            if (List.of(s.commandes).contains("!percute")) {
+                mc.options.keyUp.setDown(false);
+                var srv = mc.getSingleplayerServer();
+                int id = mc.player.getId();
+                srv.execute(() -> net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(srv.getPlayerList().getPlayers().get(0),
+                        new fr.freetomee.ragdollwtf.Reseau.Percute(id, 0.28f, 0)));
+            }
         }
         if (t < 24) return;
         yMin = Math.min(yMin, mc.player.getY());
@@ -114,7 +135,7 @@ final class AutoTest {
         else if (tombe && !mort) bon &= vieMin < vieAvant && mc.options.getCameraType().isFirstPerson();
         if (!bon) echecs++;
         RagdollWtf.LOGGER.info("AUTOTEST " + (bon ? "OK " : "ÉCHEC ") + s.nom + " : durée " + (tombe ? dernierTick - debutChute : 0) + " ticks, vie " + vieAvant + " → " + vieMin
-                + ", distance " + String.format("%.1f", mc.player.getX() - xAvant) + ", descente " + String.format("%.1f", mc.player.getY() - yMin) + ", objets restants " + compter(mc) + "/" + objetsAvant
+                + ", distance " + String.format("%.1f", mc.player.getX() - xAvant) + ", descente " + String.format("%.1f", yAvant - yMin) + ", objets restants " + compter(mc) + "/" + objetsAvant
                 + ", objets au sol " + mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(-50, 60, -50, 90, 200, 50)).size());
         suivante(mc);
     }
@@ -129,6 +150,7 @@ final class AutoTest {
         mc.options.keyUp.setDown(false);
         mc.options.keySprint.setDown(false);
         mc.options.keyShift.setDown(false);
+        mc.options.keyJump.setDown(false);
         if (mc.player.isDeadOrDying()) {
             mc.player.respawn();
             mc.setScreen(null);
@@ -140,6 +162,7 @@ final class AutoTest {
         message = "";
         if (scene >= SCENES.size()) {
             RagdollWtf.LOGGER.info("AUTOTEST TERMINÉ : " + echecs + " échec(s)");
+            fin = 40;
             return;
         }
         attente = scene == 0 ? 60 : 10;
@@ -157,7 +180,7 @@ final class AutoTest {
         MinecraftServer srv = mc.getSingleplayerServer();
         if (srv == null) return;
         srv.execute(() -> {
-            for (String c : cs) srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput(), c);
+            for (String c : cs) if (!c.startsWith("!")) srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput(), c);
         });
     }
 
