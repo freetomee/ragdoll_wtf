@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "ragdoll_wtf",
+  "version": "${version}",
+  "name": "Ragdoll WTF",
+  "description": "Tu trébuches sur tout, même sur un seul pixel.",
+  "authors": ["freetomee"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["fr.freetomee.ragdollwtf.RagdollWtf"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
